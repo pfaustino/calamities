@@ -10,6 +10,10 @@ export class Narrator {
   private generation = 0
   private lastText = ''
   private paused = false
+  private estimateRaf = 0
+  private estimateStarted = 0
+  private estimateMs = 0
+  private pauseStarted = 0
 
   constructor() {
     this.player.hidden = true
@@ -41,6 +45,7 @@ export class Narrator {
   }
 
   pause(): void {
+    if (!this.paused) this.pauseStarted = performance.now()
     this.paused = true
     this.player.pause()
     window.speechSynthesis?.pause()
@@ -48,6 +53,10 @@ export class Narrator {
 
   resume(): void {
     if (!this.enabled) return
+    if (this.pauseStarted) {
+      this.estimateStarted += performance.now() - this.pauseStarted
+      this.pauseStarted = 0
+    }
     this.paused = false
     if (this.player.src && !this.player.ended) {
       void this.player.play()
@@ -76,6 +85,7 @@ export class Narrator {
   private stopPlayback(): void {
     this.abort?.abort()
     this.abort = null
+    this.stopEstimate()
     window.speechSynthesis?.cancel()
     this.player.pause()
     this.player.removeAttribute('src')
@@ -83,6 +93,28 @@ export class Narrator {
       URL.revokeObjectURL(this.objectUrl)
       this.objectUrl = null
     }
+  }
+
+  private startEstimate(text: string): void {
+    this.stopEstimate()
+    const words = text.trim().split(/\s+/).filter(Boolean).length
+    this.estimateMs = Math.max(3000, (words / 2.35) * 1000 / 0.95)
+    this.estimateStarted = performance.now()
+    const tick = () => {
+      if (!this.paused) {
+        const fraction = Math.min(1, (performance.now() - this.estimateStarted) / this.estimateMs)
+        this.onProgress?.(fraction)
+        if (fraction >= 1) return
+      }
+      this.estimateRaf = requestAnimationFrame(tick)
+    }
+    this.estimateRaf = requestAnimationFrame(tick)
+  }
+
+  private stopEstimate(): void {
+    if (this.estimateRaf) cancelAnimationFrame(this.estimateRaf)
+    this.estimateRaf = 0
+    this.pauseStarted = 0
   }
 
   private hold(active: boolean): void {
@@ -118,17 +150,24 @@ export class Narrator {
     utterance.voice = pickUkMaleVoice(synth.getVoices())
     utterance.onboundary = (event) => {
       if (generation !== this.generation || text.length === 0) return
-      this.onProgress?.(Math.min(1, event.charIndex / text.length))
+      const fraction = Math.min(1, event.charIndex / text.length)
+      this.estimateStarted = performance.now() - fraction * this.estimateMs
+      this.onProgress?.(fraction)
     }
     utterance.onend = () => {
       if (generation !== this.generation) return
+      this.stopEstimate()
       this.onProgress?.(1)
       this.hold(false)
     }
     utterance.onerror = () => {
-      if (generation === this.generation) this.hold(false)
+      if (generation === this.generation) {
+        this.stopEstimate()
+        this.hold(false)
+      }
     }
     synth.speak(utterance)
+    this.startEstimate(text)
   }
 }
 
