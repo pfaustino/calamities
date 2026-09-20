@@ -18,7 +18,7 @@ npm run dev
 | Pause / play | Space or **Pause** |
 | Play forward | **Forward ▶** |
 | Play backward | **◀ Reverse** |
-| Previous / next event | ← → or **Previous** / **Next** |
+| Previous / next event | ← → |
 | Jump in time | Timeline scrubber |
 | Filter | Era chips, calamity type, and minimum deaths |
 | Speak the article paragraph | **Speak (UK male)** — Microsoft Ryan via Edge TTS |

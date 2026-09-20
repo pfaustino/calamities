@@ -9,7 +9,6 @@ export type HudHandlers = {
   onDirection: (direction: 1 | -1) => void
   onStep: (direction: -1 | 1) => void
   onSeek: (fraction: number) => void
-  onResetView: () => void
   onEra: (era: Era | 'all') => void
   onType: (type: CalamityType | 'all') => void
   onMinDeaths: (minDeaths: number) => void
@@ -49,11 +48,6 @@ export class Hud {
               <button type="button" id="dir-reverse" title="Play backward">◀ Reverse</button>
               <button type="button" id="play-toggle" title="Space" aria-keyshortcuts="Space">Pause</button>
               <button type="button" id="dir-forward" class="active" title="Play forward">Forward ▶</button>
-            </div>
-            <div class="row" role="group" aria-label="Step">
-              <button type="button" id="step-back" title="Left arrow">‹ Previous</button>
-              <button type="button" id="step-fwd" title="Right arrow">Next ›</button>
-              <button type="button" id="reset-view">Reset view</button>
             </div>
             <div class="row" role="group" aria-label="Playback speed">
               <button type="button" data-speed="0.5">0.5×</button>
@@ -186,9 +180,6 @@ export class Hud {
     this.playBtn.addEventListener('click', () => handlers.onPlayToggle())
     root.querySelector('#dir-reverse')?.addEventListener('click', () => handlers.onDirection(-1))
     root.querySelector('#dir-forward')?.addEventListener('click', () => handlers.onDirection(1))
-    root.querySelector('#step-back')?.addEventListener('click', () => handlers.onStep(-1))
-    root.querySelector('#step-fwd')?.addEventListener('click', () => handlers.onStep(1))
-    root.querySelector('#reset-view')?.addEventListener('click', () => handlers.onResetView())
     root.querySelector('#narrate-off')?.addEventListener('click', (event) => {
       this.setToggleGroup('#narrate-off, #narrate-on', event.currentTarget as HTMLButtonElement)
       handlers.onNarration(false)
@@ -264,9 +255,21 @@ export class Hud {
   scrollNarration(fraction: number): void {
     const el = this.cardEl.querySelector<HTMLElement>('.narration')
     if (!el) return
-    const max = el.scrollHeight - el.clientHeight
-    if (max <= 0) return
-    el.scrollTop = max * Math.min(1, Math.max(0, fraction))
+    const t = Math.min(1, Math.max(0, fraction))
+    if (t <= 0) {
+      this.cardEl.scrollTop = 0
+      return
+    }
+    const spokenY =
+      el.getBoundingClientRect().top -
+      this.cardEl.getBoundingClientRect().top +
+      this.cardEl.scrollTop +
+      el.offsetHeight * t
+    const padding = 40
+    const top = this.cardEl.scrollTop
+    const bottom = top + this.cardEl.clientHeight
+    if (spokenY > bottom - padding) this.cardEl.scrollTop = spokenY - this.cardEl.clientHeight + padding
+    else if (spokenY < top + padding) this.cardEl.scrollTop = Math.max(0, spokenY - padding)
   }
 
   private async loadPhoto(event: CalamityEvent): Promise<void> {

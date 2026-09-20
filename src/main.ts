@@ -69,7 +69,6 @@ const hud = new Hud(hudRoot, {
     }
     syncStats()
   },
-  onResetView: () => globe.resetView(),
   onEra: (next) => {
     era = next
     applyCatalog()

@@ -173,8 +173,6 @@ button:hover {
 
 .narration {
   margin: 0 0 10px;
-  max-height: min(28vh, 180px);
-  overflow: auto;
   color: #d8cbb8;
   font-size: 13px;
   line-height: 1.45;
