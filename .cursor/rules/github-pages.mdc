@@ -1,0 +1,12 @@
+---
+description: Push finished work to main so GitHub Pages deploys
+alwaysApply: true
+---
+
+# GitHub Pages
+
+When a requested change is finished, commit it and push to `main`. A push to `main` deploys the live site through `.github/workflows/deploy.yml` to https://pfaustino.github.io/calamities/.
+
+- Commit only the files for that change. Leave secrets and unrelated edits unstaged.
+- Push with `git push`. Never force-push `main`.
+- If the user said not to commit or push, stop after the change.

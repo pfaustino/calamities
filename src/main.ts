@@ -10,14 +10,17 @@ const PLAY_DURATION_MS = 88_000
 
 const globeRoot = document.querySelector<HTMLElement>('#globe')
 const hudRoot = document.querySelector<HTMLElement>('#hud')
-if (!globeRoot || !hudRoot) {
-  throw new Error('Missing #globe or #hud')
+const startScreen = document.querySelector<HTMLElement>('#start-screen')
+if (!globeRoot || !hudRoot || !startScreen) {
+  throw new Error('Missing #globe, #hud, or #start-screen')
 }
+
+const narrator = new Narrator()
+let started = false
 
 const allEvents = await loadCalamities()
 const globe = new Globe(globeRoot)
 const playback = new Playback()
-const narrator = new Narrator()
 narrator.onHold = (hold) => {
   if (hold) {
     playback.focusing = true
@@ -37,6 +40,10 @@ const hud = new Hud(hudRoot, {
     playback.speed = speed
   },
   onPlayToggle: () => {
+    if (!started) {
+      begin()
+      return
+    }
     playback.playing = !playback.playing
     hud.setPlaying(playback.playing)
     if (playback.playing) {
@@ -47,6 +54,7 @@ const hud = new Hud(hudRoot, {
     }
   },
   onDirection: (direction) => {
+    if (!started) begin()
     playback.setDirection(direction)
     playback.playing = true
     hud.setDirection(direction)
@@ -88,6 +96,21 @@ const hud = new Hud(hudRoot, {
 })
 narrator.onProgress = (fraction) => hud.scrollNarration(fraction)
 
+function begin(): void {
+  if (started) return
+  started = true
+  startScreen.remove()
+  narrator.setEnabled(true)
+  narrator.unlock()
+  hud.setNarration(true)
+  playback.playing = true
+  hud.setPlaying(true)
+  hud.setStatus(catalogStatus)
+  narrator.resume()
+}
+
+startScreen.querySelector('button')?.addEventListener('click', () => begin())
+
 function applyCatalog(): void {
   const filtered = allEvents.filter((event) => {
     if (era !== 'all' && event.era !== era) return false
@@ -96,6 +119,7 @@ function applyCatalog(): void {
     return true
   })
   playback.setEvents(filtered, PLAY_DURATION_MS)
+  if (!started) playback.playing = false
   globe.setEvents(filtered)
   globe.setCurrent(null)
   hud.clearEvent()

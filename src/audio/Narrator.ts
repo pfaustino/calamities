@@ -1,5 +1,8 @@
 import { synthesizeEdgeTts } from './edgeTts.ts'
 
+const SILENT_WAV =
+  'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+
 export class Narrator {
   enabled = true
   onHold: ((hold: boolean) => void) | null = null
@@ -42,6 +45,16 @@ export class Narrator {
   setEnabled(enabled: boolean): void {
     this.enabled = enabled
     if (!enabled) this.cancel()
+  }
+
+  /** Run inside a click so later narration is allowed to play out loud. */
+  unlock(): void {
+    this.enabled = true
+    this.paused = false
+    this.player.muted = false
+    this.player.volume = 1
+    const primer = new Audio(SILENT_WAV)
+    void primer.play().catch(() => {})
   }
 
   pause(): void {

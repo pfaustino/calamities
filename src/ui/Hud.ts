@@ -205,6 +205,11 @@ export class Hud {
     this.playBtn.textContent = playing ? 'Pause' : 'Play'
   }
 
+  setNarration(enabled: boolean): void {
+    document.querySelector('#narrate-on')?.classList.toggle('active', enabled)
+    document.querySelector('#narrate-off')?.classList.toggle('active', !enabled)
+  }
+
   setDirection(direction: 1 | -1): void {
     const reverse = document.querySelector('#dir-reverse')
     const forward = document.querySelector('#dir-forward')

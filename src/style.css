@@ -32,6 +32,28 @@ body {
   height: 100%;
 }
 
+#start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#start-playback {
+  pointer-events: auto;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: 0.28em;
+  padding: 18px 48px;
+  border: 1px solid #c9a227;
+  background: rgba(12, 8, 8, 0.94);
+  color: #f4e6c8;
+  box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.35), 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
 #hud {
   position: fixed;
   inset: 0;
