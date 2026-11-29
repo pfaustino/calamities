@@ -97,7 +97,7 @@ const hud = new Hud(hudRoot, {
 narrator.onProgress = (fraction) => hud.scrollNarration(fraction)
 
 function begin(): void {
-  if (started) return
+  if (started || !startScreen) return
   started = true
   startScreen.remove()
   narrator.setEnabled(true)
